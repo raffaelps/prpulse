@@ -33,9 +33,6 @@ jobs:
       - name: Test Swift code and release tooling
         run: bash scripts/test.sh
 
-      - name: Install DMG packaging tool
-        run: command -v create-dmg >/dev/null 2>&1 || brew install create-dmg
-
       - name: Import optional Developer ID certificate
         env:
           CERTIFICATE_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}

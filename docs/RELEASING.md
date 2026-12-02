@@ -74,7 +74,7 @@ O workflow usa um Keychain temporário e o remove ao terminar. As credenciais de
 
 ### Reaproveitar a configuração local do Kiro Usage
 
-O projeto `kiro-usage` usa Developer ID, `xcodebuild archive`/`-exportArchive`, o perfil de notarização `kiro-usage-notary` do Keychain e `create-dmg`. O PR Pulse aceita esse mesmo perfil local sem exportar suas credenciais de notarização:
+O projeto `kiro-usage` usa Developer ID, `xcodebuild archive`/`-exportArchive`, o perfil de notarização `kiro-usage-notary` do Keychain e um DMG estilizado. O PR Pulse aceita esse mesmo perfil local sem exportar suas credenciais de notarização:
 
 ```sh
 export NOTARY_PROFILE=kiro-usage-notary
@@ -83,7 +83,13 @@ export CODE_SIGN_IDENTITY="Developer ID Application: NOME DO TITULAR (TEAMID)"
 
 Use o nome ou SHA-1 real do seu certificado, acessível no Keychain. Execute o script de release com as variáveis de versão e Sparkle descritas abaixo. O perfil tem prioridade sobre as credenciais `NOTARY_KEY_*`, que continuam disponíveis para o GitHub Actions. A assinatura Apple do PR Pulse continua sendo feita pelo script de assinatura dos componentes; ele não utiliza o projeto Xcode do Kiro nem altera seus arquivos.
 
-Quando `create-dmg` está instalado, o instalador usa o mesmo layout de arrastar para Applications, com ícone do PR Pulse. O workflow instala essa ferramenta. Em CI, o script usa `--skip-jenkins` para não depender da automação visual do Finder; localmente, posiciona os ícones. Sem a ferramenta, o empacotamento simples por `hdiutil` permanece disponível.
+O instalador segue o layout do Kiro Usage: janela de 660×400 com fundo próprio (título, instrução e seta), o app à esquerda e o atalho para Applications à direita, além do ícone do PR Pulse no volume. `scripts/create-dmg.sh` usa o [dmgbuild](https://github.com/dmgbuild/dmgbuild) (versão fixa, instalado em `.build/dmgbuild-venv` na primeira execução), que grava o layout do Finder diretamente no `.DS_Store`; por isso o mesmo visual sai no GitHub Actions, onde o `create-dmg` precisava pular a automação do Finder. A geometria fica em `scripts/dmg-settings.py`. O fundo `Resources/dmg-background.tiff` (1x e Retina) é gerado por:
+
+```sh
+swift scripts/make-dmg-background.swift /tmp/bg.png 1
+swift scripts/make-dmg-background.swift /tmp/bg@2x.png 2
+tiffutil -cathidpicheck /tmp/bg.png /tmp/bg@2x.png -out Resources/dmg-background.tiff
+```
 
 O verificador do Kiro consulta a API de releases a cada 24 horas e abre a página da release quando o usuário clica no aviso. No PR Pulse, Sparkle é responsável por validar o download e executar a instalação e o reinício dentro do app.
 

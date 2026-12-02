@@ -2,6 +2,14 @@
 
 App nativo para acompanhar os seus pull requests abertos no GitHub. Um clique na barra de menus abre imediatamente os PRs com review, CI e merge. Um dashboard independente em grade está disponível como opção. SwiftUI, macOS 14+, sem login no app: usa a conta ativa do GitHub CLI (`gh`). As atualizações do aplicativo usam Sparkle, com versão fixa e arquivos assinados.
 
+## Instalar
+
+Baixe o `.dmg` mais recente em [Releases](https://github.com/raffaelps/prpulse/releases/latest), abra e arraste **PR Pulse** para a pasta **Applications**. Depois, abra o app pela pasta Aplicativos; ele fica na barra de menus. As próximas versões chegam pelo próprio app (**Buscar atualizações…**).
+
+Requisitos: macOS 14 (Sonoma) ou mais recente e o [GitHub CLI](https://cli.github.com) autenticado (`brew install gh` e `gh auth login`).
+
+Enquanto as releases não forem notarizadas pela Apple, a primeira abertura mostra que o macOS não pôde verificar o app. Nesse caso, abra **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**. Isso só é necessário uma vez.
+
 ## Releases e instalador
 
 Para enviar o código a `raffaelps/prpulse`, configurar a assinatura dos updates e iniciar a primeira release:
@@ -97,6 +105,7 @@ Estrutura:
 - `Tests/PRPulseCoreTests`: testes Swift Testing com respostas simuladas.
 - `scripts/build.sh`: compila e empacota um `.app`, inclui o Sparkle e assina os componentes. Usa assinatura ad hoc por padrão ou `CODE_SIGN_IDENTITY` quando configurado.
 - `.github/workflows/release.yml`: testes, build universal, DMG, updates assinados e publicação de releases a cada push na `master`.
+- `scripts/create-dmg.sh`: monta o instalador `.dmg` estilizado (fundo, ícones e atalho para Applications), igual ao do Kiro Usage.
 - `scripts/release.sh`: prepara os artefatos de distribuição. `scripts/publish.sh`: configura a primeira publicação usando o `gh`.
 - `Resources/AppIcon.png`: arte original do ícone. `scripts/build-icon.sh` gera o `.icns` com resoluções de 16 a 1024 pixels e o build o inclui no app.
 
