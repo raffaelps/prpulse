@@ -1,0 +1,45 @@
+import Foundation
+import PRPulseCore
+
+enum DemoData {
+    static let pullRequests: [PullRequest] = [
+        PullRequest(id: "demo-1", number: 284, title: "Corrige sincronização de atividades do Apple Health",
+                    repository: "codekoala/health-habit", url: URL(string: "https://github.com")!,
+                    reviewDecision: "REVIEW_REQUIRED", mergeState: "BLOCKED", mergeable: "MERGEABLE",
+                    checks: [Check(id: "test", name: "iOS Tests / Unit tests", signal: .failure),
+                             Check(id: "lint", name: "SwiftLint", signal: .success)], rollupState: "FAILURE",
+                    reviewers: [Reviewer(login: "felipe", state: "APPROVED"), Reviewer(login: "mobile-team", state: "REQUESTED")],
+                    approvalCount: 1, unresolvedThreads: 2, headBranch: "fix/health-sync"),
+        PullRequest(id: "demo-2", number: 97, title: "Adiciona opções de layout ao widget diário",
+                    repository: "codekoala/verse-of-the-day", url: URL(string: "https://github.com")!,
+                    reviewDecision: "APPROVED", mergeState: "CLEAN", mergeable: "MERGEABLE",
+                    checks: [Check(id: "build", name: "Build & Test", signal: .success),
+                             Check(id: "review", name: "AI Code Review / pr-agent", signal: .success)], rollupState: "SUCCESS",
+                    reviewers: [Reviewer(login: "felipe", state: "APPROVED")], approvalCount: 1, headBranch: "feature/widget-layouts"),
+        PullRequest(id: "demo-3", number: 36, title: "Atualiza pipeline de release do macOS",
+                    repository: "codekoala/revenuhub", url: URL(string: "https://github.com")!,
+                    reviewDecision: "REVIEW_REQUIRED", mergeState: "BLOCKED", mergeable: "MERGEABLE",
+                    checks: [Check(id: "ci", name: "macOS / Archive", signal: .pending)], rollupState: "PENDING",
+                    reviewers: [Reviewer(login: "mobile-team", state: "REQUESTED")], headBranch: "ci/release"),
+        PullRequest(id: "demo-4", number: 108, title: "Novo resumo semanal de hábitos",
+                    repository: "codekoala/health-habit", url: URL(string: "https://github.com")!,
+                    isDraft: true, mergeState: "BLOCKED", mergeable: "MERGEABLE", headBranch: "feature/weekly-summary"),
+        PullRequest(id: "demo-5", number: 11821, title: "Ajustar cobertura dos testes e corrigir conflitos",
+                    repository: "demo/sparkle-ios", url: URL(string: "https://github.com")!,
+                    reviewDecision: "APPROVED", mergeState: "DIRTY", mergeable: "CONFLICTING",
+                    checks: [Check(id: "coverage", name: "Coverage / Unit tests", signal: .failure)], rollupState: "FAILURE",
+                    reviewers: [Reviewer(login: "mobile-team", state: "APPROVED")], approvalCount: 1,
+                    unresolvedThreads: 2, headBranch: "fix/coverage"),
+        PullRequest(id: "demo-6", number: 285, title: "Atualizar integração com o Apple Health",
+                    repository: "codekoala/health-habit", url: URL(string: "https://github.com")!,
+                    reviewDecision: "APPROVED", mergeState: "CLEAN", mergeable: "MERGEABLE",
+                    checks: [Check(id: "build-health", name: "Build & Test", signal: .success)], rollupState: "SUCCESS",
+                    reviewers: [Reviewer(login: "felipe", state: "APPROVED")], approvalCount: 1, headBranch: "feature/health"),
+        PullRequest(id: "demo-7", number: 12271, title: "Executar o Nightly todos os dias",
+                    repository: "demo/sparkle-ios", url: URL(string: "https://github.com")!,
+                    reviewDecision: "REVIEW_REQUIRED", mergeState: "BLOCKED", mergeable: "MERGEABLE",
+                    checks: [Check(id: "nightly", name: "Nightly tests", signal: .success)], rollupState: "SUCCESS",
+                    reviewers: [Reviewer(login: "felipe", state: "APPROVED")], approvalCount: 1,
+                    unresolvedThreads: 1, headBranch: "ci/nightly")
+    ]
+}

@@ -1,0 +1,11 @@
+.build/
+.swiftpm/
+dist/
+.DS_Store
+*.xcuserstate
+generated_images/
+.release-secrets/
+*.p12
+*.p8
+*.key
+__pycache__/
