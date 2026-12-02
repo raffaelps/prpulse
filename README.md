@@ -8,7 +8,7 @@ Baixe o `.dmg` mais recente em [Releases](https://github.com/raffaelps/prpulse/r
 
 Requisitos: macOS 14 (Sonoma) ou mais recente e o [GitHub CLI](https://cli.github.com) autenticado (`brew install gh` e `gh auth login`).
 
-Enquanto as releases não forem notarizadas pela Apple, a primeira abertura mostra que o macOS não pôde verificar o app. Nesse caso, abra **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**. Isso só é necessário uma vez.
+Desde a 1.3.6, o app e o instalador são assinados com Developer ID e notarizados pela Apple, então abrem sem aviso do Gatekeeper. Quem instalou uma versão anterior recebe esta pelo próprio app.
 
 ## Releases e instalador
 
@@ -110,7 +110,7 @@ Estrutura:
 - `scripts/release.sh`: prepara os artefatos de distribuição. `scripts/publish.sh`: configura a primeira publicação usando o `gh`.
 - `Resources/AppIcon.png`: arte original do ícone. `scripts/build-icon.sh` gera o `.icns` com resoluções de 16 a 1024 pixels e o build o inclui no app.
 
-O build local usa a arquitetura do Mac por padrão. O workflow distribui um app universal para Intel e Apple Silicon. Developer ID e notarização podem ser configurados nos secrets do repositório; sem essas credenciais, as releases são assinadas ad hoc e não notarizadas. O app não usa App Sandbox, pois precisa executar o `gh` e acessar a autenticação já configurada para o CLI.
+O build local usa a arquitetura do Mac por padrão. O workflow distribui um app universal para Intel e Apple Silicon. As releases são assinadas com Developer ID e notarizadas usando os secrets do repositório; sem essas credenciais, o workflow volta a assinar ad hoc, sem notarização. O app não usa App Sandbox, pois precisa executar o `gh` e acessar a autenticação já configurada para o CLI.
 
 ## Referências
 
