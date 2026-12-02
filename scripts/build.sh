@@ -26,10 +26,14 @@ if [[ "${PRPULSE_UNIVERSAL:-0}" == "1" ]]; then
     triple="$arch-apple-macosx14.0"
     swift build "${swift_options[@]}" -c "$configuration" --triple "$triple"
     binary_dir="$(swift build "${swift_options[@]}" -c "$configuration" --triple "$triple" --show-bin-path)"
-    binaries+=("$binary_dir/PRPulse")
+    # Newer SwiftPM builds every triple into the same folder; copy each slice before the next build.
+    cp "$binary_dir/PRPulse" "$staging/PRPulse-$arch"
+    lipo "$staging/PRPulse-$arch" -verify_arch "$arch"
+    binaries+=("$staging/PRPulse-$arch")
   done
   lipo -create "${binaries[@]}" -output "$bundle/Contents/MacOS/PRPulse"
-  lipo -verify_arch arm64 x86_64 "$bundle/Contents/MacOS/PRPulse"
+  # One architecture per call: lipo's multi-arch parsing differs between Xcode versions.
+  for arch in arm64 x86_64; do lipo "$bundle/Contents/MacOS/PRPulse" -verify_arch "$arch"; done
 else
   swift build "${swift_options[@]}" -c "$configuration"
   binary_dir="$(swift build "${swift_options[@]}" -c "$configuration" --show-bin-path)"
