@@ -11,12 +11,13 @@ private final class StatusPanel: NSPanel {
     override func cancelOperation(_ sender: Any?) { onCancel?() }
 }
 
-/// Menu bar icon plus a panel attached flush to the bottom of the menu bar.
-/// `MenuBarExtra(.window)` always leaves a system gap below the bar, so the
-/// panel is positioned manually here.
+/// Menu bar icon plus a rounded panel centered just below it. The panel is positioned manually
+/// (instead of `MenuBarExtra(.window)`) to control its gap, width and content-driven height.
 @MainActor
 final class StatusPanelController: NSObject {
-    static let panelSize = NSSize(width: 560, height: 620)
+    /// Space between the bottom of the menu bar and the panel.
+    private static let gap: CGFloat = 5
+    private var height: CGFloat = 320
 
     private let store: AppStore
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -27,7 +28,7 @@ final class StatusPanelController: NSObject {
 
     init(store: AppStore, updater: AppUpdater, actions: AppActions) {
         self.store = store
-        panel = StatusPanel(contentRect: NSRect(origin: .zero, size: Self.panelSize),
+        panel = StatusPanel(contentRect: NSRect(x: 0, y: 0, width: QuickStatusView.width, height: 320),
                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         super.init()
 
@@ -42,13 +43,17 @@ final class StatusPanelController: NSObject {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
 
         panel.onCancel = { [weak self] in self?.close() }
-        let root = QuickStatusView(store: store, dismiss: { [weak self] in self?.close() })
+        let root = QuickStatusView(store: store, dismiss: { [weak self] in self?.close() },
+                                   onHeightChange: { [weak self] height in
+                                       // Resize after SwiftUI finishes the current update.
+                                       DispatchQueue.main.async { self?.resize(to: height) }
+                                   })
             .environmentObject(updater)
             .environment(\.appActions, actions)
             .environment(\.locale, Locale(identifier: "pt_BR"))
         let hosting = NSHostingView(rootView: root)
         hosting.sizingOptions = []
-        hosting.frame = NSRect(origin: .zero, size: Self.panelSize)
+        hosting.autoresizingMask = [.width, .height]
         panel.contentView = hosting
 
         if let button = statusItem.button {
@@ -83,14 +88,15 @@ final class StatusPanelController: NSObject {
     private func open() {
         guard let button = statusItem.button, let barWindow = button.window,
               let screen = barWindow.screen ?? NSScreen.main else { return }
-        let size = Self.panelSize
+        let width = QuickStatusView.width
         let anchor = barWindow.convertToScreen(button.convert(button.bounds, to: nil))
         // The status item window can be taller than the bar itself; the visible frame ends exactly at the
         // bar's bottom edge. With an auto-hiding menu bar there is no reserved area, so use the item window.
-        let top = screen.visibleFrame.maxY < screen.frame.maxY ? screen.visibleFrame.maxY : barWindow.frame.minY
+        let barBottom = screen.visibleFrame.maxY < screen.frame.maxY ? screen.visibleFrame.maxY : barWindow.frame.minY
+        let top = barBottom - Self.gap
         let margin: CGFloat = 6
-        let x = min(max(anchor.midX - size.width / 2, screen.frame.minX + margin), screen.frame.maxX - size.width - margin)
-        panel.setFrame(NSRect(x: x, y: top - size.height, width: size.width, height: size.height), display: true)
+        let x = min(max(anchor.midX - width / 2, screen.frame.minX + margin), screen.frame.maxX - width - margin)
+        panel.setFrame(NSRect(x: x, y: top - height, width: width, height: height), display: true)
         panel.alphaValue = 0
         panel.makeKeyAndOrderFront(nil)
         panel.invalidateShadow()
@@ -100,6 +106,19 @@ final class StatusPanelController: NSObject {
         }
         button.highlight(true)
         installMonitors()
+    }
+
+    /// Follows the content height while keeping the panel's top edge under the menu bar.
+    private func resize(to newHeight: CGFloat) {
+        let newHeight = min(QuickStatusView.maxHeight, newHeight.rounded(.up))
+        guard abs(newHeight - height) >= 0.5 else { return }
+        height = newHeight
+        guard panel.isVisible else { return }
+        var frame = panel.frame
+        frame.origin.y = frame.maxY - newHeight
+        frame.size.height = newHeight
+        panel.setFrame(frame, display: true)
+        panel.invalidateShadow()
     }
 
     func close() {

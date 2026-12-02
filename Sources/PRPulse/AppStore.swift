@@ -10,6 +10,10 @@ final class AppStore: ObservableObject {
     @Published private(set) var isLoading = false
     @Published private(set) var lastUpdated: Date?
     @Published private(set) var lastAttempt: Date?
+    /// When the timer will refresh next; shown in the menu bar panel's footer.
+    @Published private(set) var nextRefresh: Date?
+    /// A pull request whose details the dashboard should show when it appears.
+    @Published var detailRequest: String?
     @Published private(set) var errorMessage: String?
     @Published private(set) var warning: String?
     @Published var search = ""
@@ -119,6 +123,7 @@ final class AppStore: ObservableObject {
         let seconds = UInt64(interval * 60)
         timerTask = Task { [weak self] in
             while !Task.isCancelled {
+                self?.nextRefresh = Date.now.addingTimeInterval(TimeInterval(seconds))
                 do { try await Task.sleep(nanoseconds: seconds * 1_000_000_000) }
                 catch { return }
                 self?.refresh()

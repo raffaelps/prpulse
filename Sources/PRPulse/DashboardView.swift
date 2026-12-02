@@ -60,9 +60,18 @@ struct DashboardView: View {
         .background(DashboardTheme.background.opacity(0.97))
         .dashboardWindowMaterial()
         .preferredColorScheme(.dark)
+        // The menu bar panel's "Ver detalhes" asks for a pull request before opening this window.
+        .onAppear(perform: showRequestedDetails)
+        .onChange(of: store.detailRequest) { showRequestedDetails() }
         .sheet(item: $selectedPR) { selection in
             PRDetailView(pr: store.pullRequests.first { $0.id == selection.id } ?? selection)
         }
+    }
+
+    private func showRequestedDetails() {
+        guard let id = store.detailRequest else { return }
+        store.detailRequest = nil
+        selectedPR = store.pullRequests.first { $0.id == id }
     }
 
     private struct ListScope: Hashable {
