@@ -106,6 +106,7 @@ Estrutura:
 - `scripts/build.sh`: compila e empacota um `.app`, inclui o Sparkle e assina os componentes. Usa assinatura ad hoc por padrão ou `CODE_SIGN_IDENTITY` quando configurado.
 - `.github/workflows/release.yml`: testes, build universal, DMG, updates assinados e publicação de releases a cada push na `master`.
 - `scripts/create-dmg.sh`: monta o instalador `.dmg` estilizado (fundo, ícones e atalho para Applications), igual ao do Kiro Usage.
+- `scripts/setup-signing.sh`: grava os secrets de assinatura Developer ID e notarização no GitHub, validando o certificado e a chave antes.
 - `scripts/release.sh`: prepara os artefatos de distribuição. `scripts/publish.sh`: configura a primeira publicação usando o `gh`.
 - `Resources/AppIcon.png`: arte original do ícone. `scripts/build-icon.sh` gera o `.icns` com resoluções de 16 a 1024 pixels e o build o inclui no app.
 

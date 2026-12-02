@@ -70,6 +70,17 @@ Sem Developer ID, os builds são assinados ad hoc e **não notarizados**. O Gate
 | `NOTARY_KEY_ID` | Key ID dessa chave. |
 | `NOTARY_ISSUER_ID` | Issuer ID da equipe Apple. |
 
+Para configurar tudo de uma vez, exporte o certificado e crie a chave da API (passos abaixo) e rode no Terminal:
+
+```sh
+bash scripts/setup-signing.sh ~/Desktop/DeveloperID.p12 ~/Downloads/AuthKey_KEYID.p8
+```
+
+O script pede a senha do P12 e o Issuer ID, importa o certificado num Keychain descartável como o workflow faz, confirma com a Apple que a chave de notarização funciona e só então grava os seis secrets via stdin, sem exibi-los. `CODE_SIGN_IDENTITY` é gravado como o SHA-1 do certificado: o nome completo pode não ser encontrado pelo `codesign` quando tem acentos.
+
+1. **Certificado:** em **Acesso às Chaves › Meus Certificados**, clique com o botão direito em **Developer ID Application: …** › **Exportar…**, escolha o formato `.p12` e defina uma senha.
+2. **Chave da API:** em [App Store Connect › Usuários e Acesso › Integrações › App Store Connect API](https://appstoreconnect.apple.com/access/integrations/api), crie uma chave de equipe com acesso **Developer**, baixe o `AuthKey_<KEYID>.p8` (só é possível uma vez) e anote o **Issuer ID** exibido no topo da página.
+
 O workflow usa um Keychain temporário e o remove ao terminar. As credenciais de notarização devem ser configuradas em conjunto. Com elas, o app é notarizado e recebe o ticket antes do ZIP; o DMG também é notarizado e recebe seu ticket. Não copie esses secrets para o código-fonte.
 
 ### Reaproveitar a configuração local do Kiro Usage
