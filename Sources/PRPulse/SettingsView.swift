@@ -4,6 +4,8 @@ import PRPulseCore
 
 struct SettingsView: View {
     @ObservedObject var store: AppStore
+    /// Reports the view's size so the window can follow it (warnings and errors change the height).
+    var onSizeChange: (CGSize) -> Void = { _ in }
     @EnvironmentObject private var updater: AppUpdater
     @State private var minutes = 5
     @State private var ghPath = ""
@@ -102,6 +104,9 @@ struct SettingsView: View {
             }
         }
         .padding(20).frame(width: 500)
+        // Always the ideal height, so the reported size is what the window must grow to.
+        .fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { onSizeChange($0) }
         .onAppear {
             minutes = store.interval; ghPath = store.ghPath; host = store.host
             launchAtLogin = SMAppService.mainApp.status == .enabled

@@ -57,12 +57,17 @@ final class WindowCoordinator {
     func showSettings() {
         if settings?.isVisible != true {
             // A fresh view each time the window opens reloads the saved values and drops unsaved edits.
-            let root = SettingsView(store: store)
+            let root = SettingsView(store: store, onSizeChange: { [weak self] size in
+                // Deferred: resizing the window inside SwiftUI's layout pass loops AppKit's constraint
+                // updates when the app is linked against the macOS 26 SDK (and aborts the app).
+                DispatchQueue.main.async { self?.resizeSettings(to: size) }
+            })
                 .environmentObject(updater)
                 .environment(\.locale, Locale(identifier: "pt_BR"))
                 .preferredColorScheme(.dark)
             let controller = NSHostingController(rootView: root)
-            controller.sizingOptions = [.preferredContentSize]
+            // Not .preferredContentSize: with the macOS 26 SDK it crashes the app (see onSizeChange above).
+            controller.sizingOptions = []
             if let settings {
                 settings.contentViewController = controller
             } else {
@@ -71,11 +76,22 @@ final class WindowCoordinator {
                 window.title = "Ajustes do PR Pulse"
                 window.appearance = NSAppearance(named: .darkAqua)
                 window.isReleasedWhenClosed = false
-                window.center()
                 settings = window
             }
+            settings?.setContentSize(controller.view.fittingSize)
+            settings?.center()
         }
         present(settings)
+    }
+
+    /// Keeps the title bar in place while the content grows or shrinks.
+    private func resizeSettings(to size: CGSize) {
+        guard let settings, size.width > 0, size.height > 0 else { return }
+        let current = settings.contentRect(forFrameRect: settings.frame).size
+        guard abs(current.height - size.height) >= 0.5 || abs(current.width - size.width) >= 0.5 else { return }
+        var frame = settings.frameRect(forContentRect: NSRect(origin: .zero, size: size))
+        frame.origin = NSPoint(x: settings.frame.minX, y: settings.frame.maxY - frame.height)
+        settings.setFrame(frame, display: true, animate: settings.isVisible)
     }
 
     private func present(_ window: NSWindow?) {
