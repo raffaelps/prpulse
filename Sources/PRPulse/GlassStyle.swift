@@ -33,6 +33,18 @@ extension View {
         }
     }
 
+    /// Capsule glass pill for the dashboard's account menu and toolbar buttons. Applied to the
+    /// padded label of a plain button or menu, so all of them share one shape, height and glass.
+    @ViewBuilder
+    func pulseGlassPill() -> some View {
+        let pill = padding(.horizontal, 14).frame(height: 34).contentShape(Capsule())
+        if #available(macOS 26.0, *) {
+            pill.glassEffect(.regular.interactive(), in: Capsule())
+        } else {
+            pill.background(.regularMaterial, in: Capsule())
+        }
+    }
+
     @ViewBuilder
     func pulseGlassButton() -> some View {
         if #available(macOS 26.0, *) {

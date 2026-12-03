@@ -98,32 +98,40 @@ struct DashboardView: View {
                         Divider()
                         Button("Ajustar conexão…") { actions.openSettings() }
                     } label: {
-                        Label(store.login.isEmpty ? "Conectando…" : "@\(store.login)", systemImage: "person.crop.circle")
-                            .font(.system(size: 13, weight: .medium))
-                            .lineLimit(1).padding(.horizontal, 10).padding(.vertical, 8)
+                        HStack(spacing: 8) {
+                            Label(store.login.isEmpty ? "Conectando…" : "@\(store.login)", systemImage: "person.crop.circle")
+                                .lineLimit(1)
+                            Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(DashboardTheme.secondary)
+                        }
+                        .font(.system(size: 13, weight: .medium))
+                        .pulseGlassPill()
                     }
-                    .menuStyle(.borderlessButton).fixedSize()
-                    .pulseGlass(cornerRadius: 12, interactive: true)
+                    .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+                    .help("Conta do GitHub CLI")
 
                     Button { store.refresh() } label: {
                         Group {
                             if store.isLoading { ProgressView().controlSize(.small) }
-                            else { Image(systemName: "arrow.clockwise").font(.system(size: 17)) }
+                            else { Image(systemName: "arrow.clockwise") }
                         }
-                        .frame(width: 24, height: 26)
+                        .font(.system(size: 14, weight: .medium)).frame(width: 22)
+                        .pulseGlassPill()
                     }
-                    .pulseGlassButton().disabled(store.isLoading)
+                    .buttonStyle(.plain).disabled(store.isLoading)
                     .keyboardShortcut("r", modifiers: .command)
                     .help("Atualizar PRs (⌘R)").accessibilityLabel("Atualizar PRs")
 
                     Button { actions.openSettings() } label: {
-                        Image(systemName: "gearshape").font(.system(size: 17)).frame(width: 24, height: 26)
+                        Image(systemName: "gearshape").font(.system(size: 14, weight: .medium)).frame(width: 22)
+                            .pulseGlassPill()
                     }
-                    .pulseGlassButton().help("Ajustes").accessibilityLabel("Ajustes")
+                    .buttonStyle(.plain).help("Ajustes").accessibilityLabel("Ajustes")
                 }
             }
         }
-        .padding(.leading, 82).padding(.trailing, 22).padding(.top, 12).padding(.bottom, 18)
+        // Same left edge as the summary chips and cards; the traffic lights sit on the row above.
+        .padding(.horizontal, 22).padding(.top, 12).padding(.bottom, 18)
     }
 
     private var summary: some View {
