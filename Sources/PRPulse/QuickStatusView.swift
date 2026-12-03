@@ -205,6 +205,21 @@ struct QuickStatusView: View {
                 .font(.system(size: 11)).foregroundStyle(DashboardTheme.secondary).lineLimit(1)
             }
             Spacer(minLength: 8)
+            Button { store.refresh() } label: {
+                ZStack {
+                    if store.isLoading {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Image(systemName: "arrow.clockwise").font(.system(size: 13, weight: .semibold))
+                    }
+                }
+                .frame(width: 30, height: 30)
+                .background(.white.opacity(0.1), in: Circle())
+                .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .disabled(store.isLoading)
+            .help("Atualizar agora (⌘R)")
             Menu {
                 if !store.login.isEmpty {
                     Text("@\(store.login) · \(store.host)")
