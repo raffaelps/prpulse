@@ -25,6 +25,10 @@ final class StatusPanelController: NSObject {
     private var observers: Set<AnyCancellable> = []
     private var globalMonitor: Any?
     private var localMonitor: Any?
+    /// When an outside click last closed the panel. A click on the menu bar icon can reach the
+    /// global monitor (on press) before the icon's action (on release); without this the same
+    /// click would close the panel and immediately reopen it.
+    private var closedByOutsideClick: Date?
 
     init(store: AppStore, updater: AppUpdater, actions: AppActions) {
         self.store = store
@@ -82,7 +86,26 @@ final class StatusPanelController: NSObject {
     }
 
     @objc private func toggle() {
-        panel.isVisible ? close() : open()
+        if panel.isVisible {
+            close()
+        } else if let closed = closedByOutsideClick, Date.now.timeIntervalSince(closed) < 0.5 {
+            closedByOutsideClick = nil
+        } else {
+            open()
+        }
+    }
+
+    /// The menu bar icon's area on screen, where a click toggles the panel instead of dismissing it.
+    private var statusItemFrame: NSRect? {
+        guard let button = statusItem.button, let window = button.window else { return nil }
+        return window.convertToScreen(button.convert(button.bounds, to: nil))
+    }
+
+    private func closeForOutsideClick() {
+        guard panel.isVisible else { return }
+        if let frame = statusItemFrame, frame.contains(NSEvent.mouseLocation) { return }
+        close()
+        closedByOutsideClick = .now
     }
 
     private func open() {
@@ -132,13 +155,13 @@ final class StatusPanelController: NSObject {
         removeMonitors()
         // Clicks in other apps, the desktop or other menu bar items dismiss the panel.
         globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            Task { @MainActor in self?.close() }
+            Task { @MainActor in self?.closeForOutsideClick() }
         }
         // Clicks in this app's other windows (dashboard, settings) also dismiss it.
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
             MainActor.assumeIsolated {
                 guard let self else { return }
-                if event.window !== self.panel && event.window !== self.statusItem.button?.window { self.close() }
+                if event.window !== self.panel && event.window !== self.statusItem.button?.window { self.closeForOutsideClick() }
             }
             return event
         }
