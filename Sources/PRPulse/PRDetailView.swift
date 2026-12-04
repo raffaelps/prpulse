@@ -32,7 +32,8 @@ struct PRDetailView: View {
                         GroupBox("Status") {
                             VStack(spacing: 9) {
                                 PRStatusRow(title: "REVIEW", icon: "person.2", value: pr.reviewLabel, signal: pr.reviewSignal, help: pr.reviewLabel)
-                                PRStatusRow(title: "CI", icon: "arrow.clockwise", value: pr.ciLabel, signal: pr.ciSignal, help: pr.ciLabel)
+                                PRStatusRow(title: "CI", icon: "arrow.clockwise", value: pr.ciLabel, signal: pr.ciSignal, help: pr.ciLabel,
+                                            color: pr.ciSignal.ciColor)
                                 PRStatusRow(title: "MERGE", icon: "arrow.triangle.merge", value: pr.mergeLabel, signal: pr.mergeSignal, help: pr.mergeLabel)
                             }.padding(8)
                         }

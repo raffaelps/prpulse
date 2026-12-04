@@ -5,6 +5,8 @@ enum DashboardTheme {
     static let background = Color(red: 0.055, green: 0.065, blue: 0.08)
     static let card = Color(red: 0.085, green: 0.095, blue: 0.11)
     static let secondary = Color(white: 0.73)
+    /// Checks still running: blue, so they don't read as "waiting for review" orange.
+    static let running = Color(red: 0.35, green: 0.66, blue: 1.0)
 }
 
 extension Signal {
@@ -16,6 +18,9 @@ extension Signal {
         case .neutral, .unknown: DashboardTheme.secondary
         }
     }
+
+    /// Color for the CI status, where pending means the checks are running.
+    var ciColor: Color { self == .pending ? DashboardTheme.running : color }
 }
 
 struct DashboardView: View {

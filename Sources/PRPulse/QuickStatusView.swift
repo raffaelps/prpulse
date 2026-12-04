@@ -330,7 +330,8 @@ private struct PullRequestBlock: View {
                     .font(.system(size: 11)).foregroundStyle(.orange).lineLimit(2)
             } else {
                 StatusLine(title: "Review", progress: pr.reviewProgress, signal: pr.reviewSignal, text: pr.panelReview)
-                StatusLine(title: "CI", progress: pr.ciProgress, signal: pr.ciSignal, text: pr.panelCI)
+                StatusLine(title: "CI", progress: pr.ciProgress, signal: pr.ciSignal, text: pr.panelCI,
+                           color: pr.ciSignal.ciColor)
                 if pr.unresolvedThreads > 0 {
                     StatusLine(title: "Conversas", signal: .pending, text: "\(pr.unresolvedThreads) sem resposta",
                                symbol: "bubble.left.fill")
@@ -373,6 +374,7 @@ private struct StatusLine: View {
     let signal: Signal
     let text: String
     var symbol: String?
+    var color: Color?
 
     private var barColor: Color {
         switch signal {
@@ -399,7 +401,7 @@ private struct StatusLine: View {
                 Image(systemName: symbol ?? signal.symbol)
             }
             .font(.system(size: 12, weight: signal == .neutral || signal == .unknown ? .regular : .medium))
-            .foregroundStyle(signal.color)
+            .foregroundStyle(color ?? signal.color)
             .frame(minWidth: progress == nil ? nil : 112, alignment: .trailing)
         }
         .font(.system(size: 12))

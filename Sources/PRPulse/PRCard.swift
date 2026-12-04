@@ -35,7 +35,8 @@ struct PRCard: View {
                         .frame(maxWidth: .infinity, minHeight: 42, alignment: .topLeading)
                     VStack(spacing: 7) {
                         PRStatusRow(title: "REVIEW", icon: "person.2", value: pr.compactReview, signal: pr.reviewSignal, help: pr.reviewLabel)
-                        PRStatusRow(title: "CI", icon: "arrow.clockwise", value: pr.compactCI, signal: pr.ciSignal, help: pr.ciLabel)
+                        PRStatusRow(title: "CI", icon: "arrow.clockwise", value: pr.compactCI, signal: pr.ciSignal, help: pr.ciLabel,
+                                    color: pr.ciSignal.ciColor)
                         PRStatusRow(title: "MERGE", icon: "arrow.triangle.merge", value: pr.compactMerge, signal: pr.mergeSignal, help: pr.mergeLabel)
                     }
                 }
@@ -64,6 +65,7 @@ struct PRStatusRow: View {
     let value: String
     let signal: Signal
     let help: String
+    var color: Color?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -72,9 +74,9 @@ struct PRStatusRow: View {
             Spacer(minLength: 0)
             Label(value, systemImage: signal.symbol)
                 .font(.system(size: 11, weight: .semibold)).lineLimit(1)
-                .foregroundStyle(signal.color)
+                .foregroundStyle(color ?? signal.color)
                 .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(signal.color.opacity(0.12), in: Capsule())
+                .background((color ?? signal.color).opacity(0.12), in: Capsule())
         }
         .foregroundStyle(DashboardTheme.secondary)
         .help(help).accessibilityElement(children: .ignore).accessibilityLabel("\(title): \(help)")
