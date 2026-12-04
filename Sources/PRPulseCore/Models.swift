@@ -126,10 +126,19 @@ public struct PullRequest: Identifiable, Sendable, Codable {
 
     public var ciSignal: Signal {
         guard loadError == nil else { return .unknown }
-        if checks.contains(where: { $0.signal == .failure }) || ["FAILURE", "ERROR"].contains(rollupState) { return .failure }
-        if checks.contains(where: { $0.signal == .pending }) || ["PENDING", "EXPECTED"].contains(rollupState) { return .pending }
+        // GitHub's rollup state also counts superseded runs (such as a cancelled older run), so
+        // the complete, de-duplicated check list decides; the rollup is only a fallback.
+        if checks.isEmpty {
+            return switch rollupState {
+            case "SUCCESS": .success
+            case "FAILURE", "ERROR": .failure
+            case "PENDING", "EXPECTED": .pending
+            default: .neutral
+            }
+        }
+        if checks.contains(where: { $0.signal == .failure }) { return .failure }
+        if checks.contains(where: { $0.signal == .pending }) { return .pending }
         if checks.contains(where: { $0.signal == .unknown }) { return .unknown }
-        if checks.isEmpty { return rollupState == "SUCCESS" ? .success : .neutral }
         return checks.allSatisfy { $0.signal == .neutral } ? .neutral : .success
     }
 

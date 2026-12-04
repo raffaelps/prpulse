@@ -238,7 +238,7 @@ public struct GHClient: Sendable {
     private static let requestFields = "nodes { requestedReviewer { ... on User { login } ... on Team { slug } ... on Bot { login } } } \(pageInfo)"
     private static let threadFields = "nodes { isResolved } \(pageInfo)"
     private static let checkFields = """
-    nodes { ... on CheckRun { id name status conclusion detailsUrl startedAt checkSuite { workflowRun { workflow { name } } } }
+    nodes { ... on CheckRun { id name status conclusion detailsUrl startedAt checkSuite { workflowRun { databaseId event workflow { name } } } }
             ... on StatusContext { id context state targetUrl createdAt } }
     \(pageInfo)
     """
@@ -296,20 +296,36 @@ private struct RawCheck: Decodable, Sendable {
         return "\(checkSuite?.workflowRun?.workflow.name ?? "")/\(name ?? id)"
     }
 
-    /// The commit's rollup also lists superseded runs (re-runs, runs cancelled by a newer one).
-    /// Like GitHub's PR page and `gh pr checks`, keep only the most recent run of each check.
+    /// The workflow a GitHub Actions job belongs to, per triggering event.
+    private var workflowKey: String? {
+        checkSuite?.workflowRun.map { "\($0.workflow.name)/\($0.event ?? "")" }
+    }
+
+    /// The commit's rollup also lists superseded runs: older runs of a workflow (for example one
+    /// cancelled by a newer run) and earlier attempts of re-run jobs. Like GitHub's PR page,
+    /// keep only each workflow's newest run, then the most recent run of each check.
     static func latest(_ checks: [RawCheck]) -> [RawCheck] {
+        var newestRun: [String: Int] = [:]
+        for check in checks {
+            guard let workflow = check.workflowKey, let run = check.checkSuite?.workflowRun?.databaseId else { continue }
+            newestRun[workflow] = max(newestRun[workflow] ?? run, run)
+        }
+        let current = checks.filter { check in
+            guard let workflow = check.workflowKey, let run = check.checkSuite?.workflowRun?.databaseId else { return true }
+            return run == newestRun[workflow]
+        }
+
         var latest: [String: (index: Int, check: RawCheck)] = [:]
-        for (index, check) in checks.enumerated() {
-            guard let current = latest[check.key] else { latest[check.key] = (index, check); continue }
+        for (index, check) in current.enumerated() {
+            guard let existing = latest[check.key] else { latest[check.key] = (index, check); continue }
             // A run that hasn't started yet (queued) is newer than any that has.
-            let old = current.check.startedAt ?? current.check.createdAt ?? .distantFuture
+            let old = existing.check.startedAt ?? existing.check.createdAt ?? .distantFuture
             let new = check.startedAt ?? check.createdAt ?? .distantFuture
-            if new >= old { latest[check.key] = (current.index, check) }
+            if new >= old { latest[check.key] = (existing.index, check) }
         }
         return latest.values.sorted { $0.index < $1.index }.map(\.check)
     }
 }
 private struct CheckSuite: Decodable, Sendable { let workflowRun: WorkflowRun? }
-private struct WorkflowRun: Decodable, Sendable { let workflow: Workflow }
+private struct WorkflowRun: Decodable, Sendable { var databaseId: Int?; var event: String?; let workflow: Workflow }
 private struct Workflow: Decodable, Sendable { let name: String }

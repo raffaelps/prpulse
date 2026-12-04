@@ -53,7 +53,12 @@ func failingCheckConclusions(conclusion: String) {
     pr.checks = [Check(id: "1", name: "Build", signal: .pending), Check(id: "2", name: "Tests", signal: .failure)]
     #expect(pr.ciSignal == .failure)
     #expect(pr.needsAttention)
+    // The rollup state also counts superseded runs, so it only decides when no checks are listed.
     pr.checks = [Check(id: "1", name: "Lint", signal: .success)]
     pr.rollupState = "FAILURE"
+    #expect(pr.ciSignal == .success)
+    pr.checks = []
     #expect(pr.ciSignal == .failure)
+    pr.rollupState = "SUCCESS"
+    #expect(pr.ciSignal == .success)
 }
