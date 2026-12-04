@@ -4,15 +4,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>PR Pulse</title>
         <item>
-            <title>1.3.10</title>
-            <pubDate>Thu, 03 Dec 2026 00:32:48 +0000</pubDate>
-            <sparkle:version>1010</sparkle:version>
-            <sparkle:shortVersionString>1.3.10</sparkle:shortVersionString>
+            <title>1.3.11</title>
+            <pubDate>Fri, 04 Dec 2026 13:15:34 +0000</pubDate>
+            <sparkle:version>1011</sparkle:version>
+            <sparkle:shortVersionString>1.3.11</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/raffaelps/prpulse/releases/download/v1.3.10/PRPulse-1.3.10.zip" length="3926798" type="application/octet-stream" sparkle:edSignature="jnlyysicagKZFXodxJtRYkcDlnu7Jh0Z8threDyfBPKCzat9VJxrnrnxNb3bGFozTtYRf+Tv5MDrqAi7P2cZAQ=="></enclosure>
+            <enclosure url="https://github.com/raffaelps/prpulse/releases/download/v1.3.11/PRPulse-1.3.11.zip" length="3939026" type="application/octet-stream" sparkle:edSignature="uki8mQML9KhyisU/+ZAflM2/o+zeXE7fi7zpmALYo5UsZZPru9ZScYOo5UzEnyXkgFiLBcZHy2q7gtmsrucSDQ=="></enclosure>
         </item>
     </channel>
 </rss><!-- sparkle-signatures:
-edSignature: UyYAmNK15WUr+hNWPNbVnLrsNlKfODlEvSY0+nkzMlF2Q1OIAgyIGL69nhwakKST0g5K6qSzC1aZHcy2syMsBg==
+edSignature: qomu1w3sR/R4UC+8rFTYQnXGtcjX+zNBHahU3HL9flgeM9zIHSeRvTZ+5KpshWQyqYHTskZsR05/W7w4bMYyBQ==
 length: 1047
 -->
