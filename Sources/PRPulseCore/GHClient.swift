@@ -194,7 +194,7 @@ public struct GHClient: Sendable {
         model.isDraft = raw.isDraft; model.reviewDecision = raw.reviewDecision
         model.mergeState = raw.mergeStateStatus; model.mergeable = raw.mergeable
         model.headBranch = raw.headRefName; model.baseBranch = raw.baseRefName
-        model.checks = contexts.map { $0.model }.sorted {
+        model.checks = RawCheck.latest(contexts).map { $0.model }.sorted {
             let order: [Signal: Int] = [.failure: 0, .pending: 1, .unknown: 2, .success: 3, .neutral: 4]
             return order[$0.signal, default: 5] < order[$1.signal, default: 5]
         }
@@ -238,8 +238,8 @@ public struct GHClient: Sendable {
     private static let requestFields = "nodes { requestedReviewer { ... on User { login } ... on Team { slug } ... on Bot { login } } } \(pageInfo)"
     private static let threadFields = "nodes { isResolved } \(pageInfo)"
     private static let checkFields = """
-    nodes { ... on CheckRun { id name status conclusion detailsUrl }
-            ... on StatusContext { id context state targetUrl } }
+    nodes { ... on CheckRun { id name status conclusion detailsUrl startedAt checkSuite { workflowRun { workflow { name } } } }
+            ... on StatusContext { id context state targetUrl createdAt } }
     \(pageInfo)
     """
 }
@@ -285,7 +285,31 @@ private struct Rollup: Decodable, Sendable { let state: String; let contexts: Co
 private struct RawCheck: Decodable, Sendable {
     let id: String; let name: String?; let context: String?; let status: String?
     let conclusion: String?; let state: String?; let detailsUrl: URL?; let targetUrl: URL?
+    var startedAt: Date?; var createdAt: Date?; var checkSuite: CheckSuite?
     var model: Check {
         Check(id: id, name: name ?? context ?? "Check", signal: Check.signal(status: status, conclusion: conclusion, state: state), url: detailsUrl ?? targetUrl)
     }
+
+    /// Identifies "the same check" across re-runs: workflow plus job name, or the status context.
+    private var key: String {
+        if let context { return "status/\(context)" }
+        return "\(checkSuite?.workflowRun?.workflow.name ?? "")/\(name ?? id)"
+    }
+
+    /// The commit's rollup also lists superseded runs (re-runs, runs cancelled by a newer one).
+    /// Like GitHub's PR page and `gh pr checks`, keep only the most recent run of each check.
+    static func latest(_ checks: [RawCheck]) -> [RawCheck] {
+        var latest: [String: (index: Int, check: RawCheck)] = [:]
+        for (index, check) in checks.enumerated() {
+            guard let current = latest[check.key] else { latest[check.key] = (index, check); continue }
+            // A run that hasn't started yet (queued) is newer than any that has.
+            let old = current.check.startedAt ?? current.check.createdAt ?? .distantFuture
+            let new = check.startedAt ?? check.createdAt ?? .distantFuture
+            if new >= old { latest[check.key] = (current.index, check) }
+        }
+        return latest.values.sorted { $0.index < $1.index }.map(\.check)
+    }
 }
+private struct CheckSuite: Decodable, Sendable { let workflowRun: WorkflowRun? }
+private struct WorkflowRun: Decodable, Sendable { let workflow: Workflow }
+private struct Workflow: Decodable, Sendable { let name: String }
